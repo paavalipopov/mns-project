@@ -237,36 +237,36 @@ public class worldCell extends TwoDimCell {
 			}
 		}
 
-		// SNAKE
-		if (phaseIs("snake_think")) {
-			double minTime = Math.min(toMoveTime, toDieTime);
+		// // SNAKE
+		// if (phaseIs("snake_think")) {
+		// 	double minTime = Math.min(toMoveTime, toDieTime);
 
-			if (toMoveTime <= minTime) {
-				holdIn("sheep_go", toMoveTime);
-			} else {
-				holdIn("sheep_die", toDieTime);
-			}
-		} else if (phaseIs("sheep_die")) {
-			cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
-			globalRef.state[xcoord][ycoord] = "blank";
-			passivateIn("blank");
-		} else if (phaseIs("sheep_rep")) {
-			// reset reproduce time and think
-			toReproduceTime = globalRef.sheepReproduceT;
-			holdIn("sheep_think", 0);
-		} else if (phaseIs("sheep_go")) {
-			// check if any neighbor has accepted this cell in the registry, erase sheep
-			// from here if so, reset timers and think otherwise
-			boolean accepted = globalRef.incoming_accept[xcoord][ycoord];
-			if (accepted) {
-				cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
-				globalRef.state[xcoord][ycoord] = "blank";
-				passivateIn("blank");
-			} else {
-				toMoveTime = globalRef.sheepMoveT;
-				holdIn("sheep_think", 0);
-			}
-		}
+		// 	if (toMoveTime <= minTime) {
+		// 		holdIn("sheep_go", toMoveTime);
+		// 	} else {
+		// 		holdIn("sheep_die", toDieTime);
+		// 	}
+		// } else if (phaseIs("sheep_die")) {
+		// 	cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
+		// 	globalRef.state[xcoord][ycoord] = "blank";
+		// 	passivateIn("blank");
+		// } else if (phaseIs("sheep_rep")) {
+		// 	// reset reproduce time and think
+		// 	toReproduceTime = globalRef.sheepReproduceT;
+		// 	holdIn("sheep_think", 0);
+		// } else if (phaseIs("sheep_go")) {
+		// 	// check if any neighbor has accepted this cell in the registry, erase sheep
+		// 	// from here if so, reset timers and think otherwise
+		// 	boolean accepted = globalRef.incoming_accept[xcoord][ycoord];
+		// 	if (accepted) {
+		// 		cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
+		// 		globalRef.state[xcoord][ycoord] = "blank";
+		// 		passivateIn("blank");
+		// 	} else {
+		// 		toMoveTime = globalRef.sheepMoveT;
+		// 		holdIn("sheep_think", 0);
+		// 	}
+		// }
 	}
 
 	public void deltcon(double e, message x) {
