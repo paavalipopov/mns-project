@@ -58,6 +58,10 @@ public class GlobalRef {
     return dirs;
   }
 
+  public static double nextDouble() {
+    return rng.nextDouble();
+  }
+
   public double grassReproduceT = 2.0; // change to the appropriate value for your model
 
   public double sheepMoveT = 1.0; // change to the appropriate value for your model
