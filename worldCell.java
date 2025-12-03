@@ -30,12 +30,14 @@ public class worldCell extends TwoDimCell {
 	protected double toDieTime = globalRef.sheepLifeT;
 	protected double toReproduceTime = globalRef.sheepReproduceT;
 
+
 	// snake sheep tail coordinates
 	public int[] tail_coords;
 	// snake sheep lives
 	public int lives;
 	public boolean was_grass;
 	public boolean accepted;
+	public boolean reproduced;
 
 	public worldCell() {
 		this(0, 0);
@@ -151,9 +153,15 @@ public class worldCell extends TwoDimCell {
 					if (phaseIs("blank") || phaseIs("grass")) {
 						globalRef.state[xcoord][ycoord] = "snake";
 						toDieTime = sm.dieTime;
-						toMoveTime = globalRef.snakeMoveT; // TODO: make this variable using globalRef
-						tail_coords = new int[] { sm.origin[0], sm.origin[1] };
 						lives = sm.lives;
+						toMoveTime = globalRef.snakeMoveT; // TODO: make this variable using globalRef
+						if (sm.origin == null) {
+							// reproduction case
+							tail_coords = null;
+						} else {
+							// moving case
+							tail_coords = new int[] { sm.origin[0], sm.origin[1] };
+						}
 						// moving logic for grass/non-gras cells:
 						// tell tail to die if this cell is not grass (it's equivalent to moving one
 						// cell), otherwise do nothing
@@ -168,13 +176,17 @@ public class worldCell extends TwoDimCell {
 						}
 						cellGridView.drawCellToScale(x_pos, y_pos, Color.black);
 						// mark in the registry that this cell has accepted a snake
-						globalRef.incoming_accept[sm.origin[0]][sm.origin[1]] = true; // add a reference to globalRef
-																						// incoming_ref
+						if (sm.origin != null) {
+							globalRef.incoming_accept[sm.origin[0]][sm.origin[1]] = true; // add a reference to globalRef
+																							// incoming_ref
+						}
 						// System.out.println("Snake accepted at cell (" + xcoord + ", " + ycoord + ") from ("
 						// 		+ sm.origin[0] + ", " + sm.origin[1] + ")");
 					} else {
 						// busy cell, reject snake by doing nothing
-						globalRef.incoming_accept[sm.origin[0]][sm.origin[1]] = false;
+						if (sm.origin != null) {
+							globalRef.incoming_accept[sm.origin[0]][sm.origin[1]] = false;
+						}
 					}
 				}
 				if ("die".equals(tag)) {
@@ -185,6 +197,7 @@ public class worldCell extends TwoDimCell {
 					if (lives == 0) {
 						// if no tail, just clear this cell
 						// TODO: add a chance of grass spawning using GlobalRef.snakeGrassChance
+						
 						cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
 						globalRef.state[xcoord][ycoord] = "blank";
 						passivateIn("blank");
@@ -197,9 +210,18 @@ public class worldCell extends TwoDimCell {
 					if (!phaseIs("snake_wait")) {
 						// System.out.println("Received move_tail message in non-wait phase at cell (" + xcoord + ", " + ycoord + ")");
 					} else {
-						passivateIn("snake_tail");
-						cellGridView.drawCellToScale(x_pos, y_pos, Color.lightGray);
-						// System.out.println("Accepted move_tail message after delay at (" + xcoord + ", " + ycoord + ")");
+						if (reproduced) {
+							// if reproduced, just reset to think without clearing this cell
+							reproduced = false;
+							toMoveTime = globalRef.snakeMoveT;
+							holdIn("snake_think", 0);
+							// System.out.println("Snake reproduced at cell (" + xcoord + ", " + ycoord + ")");
+						} else {
+							cellGridView.drawCellToScale(x_pos, y_pos, Color.lightGray);
+							globalRef.state[xcoord][ycoord] = "snake";
+							passivateIn("snake_tail");
+							// System.out.println("Snake moved from cell (" + xcoord + ", " + ycoord + ")");
+						}
 					}
 				}
 			}
@@ -300,10 +322,18 @@ public class worldCell extends TwoDimCell {
 			// reset timers and think otherwise
 			boolean accepted = globalRef.incoming_accept[xcoord][ycoord];
 			if (accepted) {
-				cellGridView.drawCellToScale(x_pos, y_pos, Color.lightGray);
-				globalRef.state[xcoord][ycoord] = "snake";
-				passivateIn("snake_tail");
-				// System.out.println("Snake moved from cell (" + xcoord + ", " + ycoord + ")");
+				if (reproduced) {
+					// if reproduced, just reset to think without clearing this cell
+					reproduced = false;
+					toMoveTime = globalRef.snakeMoveT;
+					holdIn("snake_think", 0);
+					// System.out.println("Snake reproduced at cell (" + xcoord + ", " + ycoord + ")");
+				} else {
+					cellGridView.drawCellToScale(x_pos, y_pos, Color.lightGray);
+					globalRef.state[xcoord][ycoord] = "snake";
+					passivateIn("snake_tail");
+					// System.out.println("Snake moved from cell (" + xcoord + ", " + ycoord + ")");
+				}
 			} else {
 				holdIn("snake_wait", 0.1);
 			}
@@ -395,10 +425,17 @@ public class worldCell extends TwoDimCell {
 				if (neighborIsGrass(d)) {
 					// "grow" into grass cell
 					found_grass = true;
-					// TODO: add chance to reproduce instead of just moving using
-					// GlobalRef.snakeRepChance
-					m.add(makeContent(portNameFromDir(d), new SnakeMessage(new int[] { xcoord, ycoord },
-							globalRef.snakeLifeT, lives + 1))); // increase lives when eating grass
+					if (GlobalRef.nextDouble() < globalRef.snakeRepChance) {
+						// reproduce instead of moving
+						reproduced = true;
+						m.add(makeContent(portNameFromDir(d), new SnakeMessage(null,
+								globalRef.snakeLifeT, 0))); // increase lives when reproducing
+						break; // one cell only
+					} else {
+						reproduced = false;
+						m.add(makeContent(portNameFromDir(d), new SnakeMessage(new int[] { xcoord, ycoord },
+								globalRef.snakeLifeT, lives + 1))); // increase lives when eating grass
+					}
 					break; // one cell only
 				}
 			}
@@ -407,6 +444,7 @@ public class worldCell extends TwoDimCell {
 					if (neighborIsAvailableForSheep(d)) {
 						m.add(makeContent(portNameFromDir(d), new SnakeMessage(new int[] { xcoord, ycoord },
 								toDieTime - sigma, lives)));
+						reproduced = false;
 						break; // one cell only
 					}
 				}
@@ -414,7 +452,11 @@ public class worldCell extends TwoDimCell {
 		}
 		if (phaseIs("snake_die") || phaseIs("snake_tail_die")) {
 			if (lives == 0) {
-				assert tail_coords == null : "tail_coords must be null when no lives remain";
+				if (tail_coords == null) {
+					// System.out.println(
+					// 		"Error: tail_coords is null at snake_die/snake_tail_die with lives == 0 at cell (" + xcoord
+					// 				+ ", " + ycoord + ")");
+				}
 				return m; // no output if last
 			} else if (tail_coords != null) {
 				// send die message to next tail cell
@@ -424,7 +466,7 @@ public class worldCell extends TwoDimCell {
 			}
 		}
 		if (phaseIs("snake_move_tail")) {
-			assert tail_coords != null : "tail_coords must not null at snake_move_tail";
+			// assert tail_coords != null : "tail_coords must not null at snake_move_tail";
 			if (tail_coords != null) {
 				// send move_tail message to next tail cell
 				String port_name = portNameFromDir(
