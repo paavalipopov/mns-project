@@ -30,10 +30,21 @@ public class worldCell extends TwoDimCell {
 	protected double toDieTime = globalRef.sheepLifeT;
 	protected double toReproduceTime = globalRef.sheepReproduceT;
 
+	public class TailSegment {
+        public int x, y;
+        public int lives;
+        
+        public TailSegment(int x, int y, int lives) {
+            this.x = x;
+            this.y = y;
+            this.lives = lives;
+        }
+    }
+
 	// snake sheep tail coordinates
-	public List<Pair> snakeTail = new ArrayList<>();
+	public List<TailSegment> tailSegments;
 	// snake sheep lives
-	public int snakeLives;
+	public int lives;
 
 	public worldCell() {
 		this(0, 0);
@@ -67,8 +78,8 @@ public class worldCell extends TwoDimCell {
 			cellGridView.drawCellToScale(x_pos, y_pos, Color.black);
 			toMoveTime = globalRef.snakeMoveT;
 			toDieTime = globalRef.snakeLifeT;
-			snakeTail = new ArrayList<>();
-			snakeLives = 1;
+			tailSegments = new ArrayList<>();
+			lives = 1;
 			holdIn("snake_think", 0);
 			globalRef.state[xcoord][ycoord] = "snake";
 		//// BLANK
@@ -170,22 +181,13 @@ public class worldCell extends TwoDimCell {
 				}
 				if ("die".equals(tag)) {
 					// check if this cell is the end of the snake
-					if (snakeTail.size() == 0) {
-						Pair tailEnd = snakeTail.remove(0);
-						int xtail = (Integer) tailEnd.getKey();
-						int ytail = (Integer) tailEnd.getValue();
-						// clear the tail end cell
-						space.getCellAt(xtail, ytail).cellGridView.drawCellToScale(
-								space.getCellAt(xtail, ytail).x_pos,
-								space.getCellAt(xtail, ytail).y_pos,
-								Color.white);
-						globalRef.state[xtail][ytail] = "blank";
-					}
-					else {
+					if (lives == 0) {
 						// if no tail, just clear this cell	
 						cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
 						globalRef.state[xcoord][ycoord] = "blank";
 						passivateIn("blank");
+					}
+					else {
 					}
 				}
 			}
