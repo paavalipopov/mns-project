@@ -22,7 +22,7 @@ public class SheepGrassCellSpace extends TwoDimCellSpace {
 
     public SheepGrassCellSpace() {
         //
-        this(30, 30, 6);
+        this(30, 30, 7);
     }
 
     public SheepGrassCellSpace(int xDim, int yDim, int scenario) {
@@ -76,7 +76,7 @@ public class SheepGrassCellSpace extends TwoDimCellSpace {
                 c43.sheep = true;
                 break;
             case 5:
-                // CASE 5: DEFAULT
+                // CASE 5
                 worldCell c51 = (worldCell) withId(xDimCellspace / 2 - 1, xDimCellspace / 2 + 2);
                 c51.grass = true;
                 worldCell c52 = (worldCell) withId(xDimCellspace / 2, xDimCellspace / 2 + 2);
@@ -100,6 +100,22 @@ public class SheepGrassCellSpace extends TwoDimCellSpace {
                 c66.grass = true;
                 worldCell c67 = (worldCell) withId(2 * xDimCellspace / 3, 2 * xDimCellspace / 3);
                 c67.grass = true;
+            case 7:
+                // CASE 7
+                worldCell c71 = (worldCell) withId(xDimCellspace / 2 - 1, xDimCellspace / 2 + 2);
+                c71.grass = true;
+                worldCell c72 = (worldCell) withId(xDimCellspace / 2, xDimCellspace / 2 + 2);
+                c72.snake = true;
+                worldCell c73 = (worldCell) withId(xDimCellspace / 2 + 1, xDimCellspace / 2 + 2);
+                c73.grass = true;
+                worldCell c74 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3);
+                c74.grass = true;
+                worldCell c75 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3 + 1);
+                c75.snake = true;
+                worldCell c76 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3 - 1);
+                c76.grass = true;
+                worldCell c77 = (worldCell) withId(2 * xDimCellspace / 3, 2 * xDimCellspace / 3);
+                c77.grass = true;
         }
 
         hideAll(); // hides only components so far
@@ -251,5 +267,70 @@ public class SheepGrassCellSpace extends TwoDimCellSpace {
         return myneighbor;
     }
 
+    public int directionFromCellToCoords(TwoDimCell myCell, int x2, int y2) {
+        int tempXplus1 = myCell.getXcoord() + 1;
+        int tempXminus1 = myCell.getXcoord() - 1;
+        int tempYplus1 = myCell.getYcoord() + 1;
+        int tempYminus1 = myCell.getYcoord() - 1;
+
+        if (tempXplus1 >= xDimCellspace)
+            tempXplus1 = 0;
+        if (tempXminus1 < 0)
+            tempXminus1 = xDimCellspace - 1;
+        if (tempYplus1 >= yDimCellspace)
+            tempYplus1 = 0;
+        if (tempYminus1 < 0)
+            tempYminus1 = yDimCellspace - 1;
+
+        int dir = -1;
+        if (myCell.getXcoord() == x2) {
+            if (tempYplus1 == y2)
+                return 0; // N
+            else if (tempYminus1 == y2)
+                return 4; // S
+        } else if (tempXplus1 == x2) {
+            return 2; // E
+        } else if (tempXminus1 == x2) {
+            return 6; // W
+        }
+
+        if (dir != -1) {
+            return dir;
+        } else {
+            System.out.println("Error in directionFromCellToCoords: not neighbors");
+            return -1;
+        }
+
+        // int x1 = myCell.getXcoord();
+        // int y1 = myCell.getYcoord();
+
+        // // Compute wrapped differences
+        // int dx = x2 - x1;
+        // int dy = y2 - y1;
+
+        // // Wrap X
+        // if (dx == 1 || dx == -(xDimCellspace - 1)) dx = 1;
+        // else if (dx == -1 || dx == (xDimCellspace - 1)) dx = -1;
+        // else dx = 0;
+
+        // // Wrap Y
+        // if (dy == 1 || dy == -(yDimCellspace - 1)) dy = 1;
+        // else if (dy == -1 || dy == (yDimCellspace - 1)) dy = -1;
+        // else dy = 0;
+
+        // int dir;
+
+        // if (dx == 0 && dy == 1) dir = 0; // N
+        // else if (dx == 1 && dy == 1) dir = 1; // NE
+        // else if (dx == 1 && dy == 0) dir = 2; // E
+        // else if (dx == 1 && dy == -1) dir = 3; // SE
+        // else if (dx == 0 && dy == -1) dir = 4; // S
+        // else if (dx == -1 && dy == -1) dir = 5; // SW
+        // else if (dx == -1 && dy == 0) dir = 6; // W
+        // else if (dx == -1 && dy == 1) dir = 7; // NW
+        // else throw new IllegalArgumentException("Coordinates are not neighbors");
+
+        // return dir;
+    }
 }
 // End SheepGrassCellSpace
