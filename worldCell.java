@@ -77,12 +77,16 @@ public class worldCell extends TwoDimCell {
 			globalRef.state[xcoord][ycoord] = "snake";
 			//// BLANK
 		} else {
-			cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
-			passivateIn("blank");
-			globalRef.state[xcoord][ycoord] = "blank";
-			// cellGridView.drawCellToScale(x_pos, y_pos, Color.green);
-			// holdIn("grass", globalRef.grassReproduceT);
-			// globalRef.state[xcoord][ycoord] = "grass";
+			if (space.grassEverywhere) {
+				cellGridView.drawCellToScale(x_pos, y_pos, Color.green);
+				holdIn("grass", globalRef.grassReproduceT);
+				globalRef.state[xcoord][ycoord] = "grass";
+				return;
+			} else {
+				cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
+				passivateIn("blank");
+				globalRef.state[xcoord][ycoord] = "blank";
+			}
 		}
 	}
 
@@ -154,7 +158,8 @@ public class worldCell extends TwoDimCell {
 						globalRef.state[xcoord][ycoord] = "snake";
 						toDieTime = sm.dieTime;
 						lives = sm.lives;
-						toMoveTime = globalRef.snakeMoveT; // TODO: make this variable using globalRef
+						// toMoveTime = globalRef.snakeMoveT;
+						toMoveTime = globalRef.variable_snake_speed(lives);
 						if (sm.origin == null) {
 							// reproduction case
 							tail_coords = null;

@@ -19,19 +19,21 @@ import java.io.*;
 public class SheepGrassCellSpace extends TwoDimCellSpace {
     GlobalRef globalRef = GlobalRef.getInstance();
     newCellGridPlot plot;
+    public boolean grassEverywhere;
 
     public SheepGrassCellSpace() {
         //
-        this(30, 30, 7);
+        this(40, 30, 1, true); //// SCENARIO SWITCHER
     }
 
-    public SheepGrassCellSpace(int xDim, int yDim, int scenario) {
+    public SheepGrassCellSpace(int xDim, int yDim, int scenario, boolean grassEvery) {
         super("Grass field Space", xDim, yDim);
         globalRef.setDim(xDim, yDim);
         GlobalRef.setSeed(42L);
+        grassEverywhere = grassEvery;
 
-        plot = new newCellGridPlot("grassFieldCellSpace", 0.1, "", 400, "", 400);
-        plot.setCellSize(5);
+        plot = new newCellGridPlot("grassFieldCellSpace", 0.1, "", 800, "", 600);
+        plot.setCellSize(15);
         // plot.getCellGridView().displayGrid=true; // the grid is displayed as white
         plot.setCellGridViewLocation(570, 100);
 
@@ -50,72 +52,22 @@ public class SheepGrassCellSpace extends TwoDimCellSpace {
             case 1:
                 // CASE 1
                 worldCell c1 = (worldCell) withId(xDimCellspace / 2, xDimCellspace / 2);
-                c1.grass = true;
+                c1.sheep = true;
                 break;
             case 2:
                 // CASE 2
                 worldCell c21 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3);
-                c21.grass = true;
-                worldCell c22 = (worldCell) withId(2 * xDimCellspace / 3, xDimCellspace / 3);
-                c22.grass = true;
-                worldCell c23 = (worldCell) withId(xDimCellspace / 3, 2 * xDimCellspace / 3);
-                c23.grass = true;
+                c21.snake = true;
                 break;
             case 3:
-                // CASE 3
-                worldCell c3 = (worldCell) withId(xDimCellspace / 2 - 1, xDimCellspace / 2);
-                c3.sheep = true;
-                break;
-            case 4:
                 // CASE 4
                 worldCell c41 = (worldCell) withId(xDimCellspace / 3 - 1, xDimCellspace / 3 - 1);
                 c41.sheep = true;
                 worldCell c42 = (worldCell) withId(2 * xDimCellspace / 3 - 1, xDimCellspace / 3 - 1);
-                c42.sheep = true;
+                c42.snake = true;
                 worldCell c43 = (worldCell) withId(xDimCellspace / 3 - 1, 2 * xDimCellspace / 3 - 1);
-                c43.sheep = true;
+                c43.snake = true;
                 break;
-            case 5:
-                // CASE 5
-                worldCell c51 = (worldCell) withId(xDimCellspace / 2 - 1, xDimCellspace / 2 + 2);
-                c51.grass = true;
-                worldCell c52 = (worldCell) withId(xDimCellspace / 2, xDimCellspace / 2 + 2);
-                c52.sheep = true;
-                worldCell c53 = (worldCell) withId(xDimCellspace / 2 + 1, xDimCellspace / 2 + 2);
-                c53.grass = true;
-                break;
-            case 6:
-                // CASE 6
-                worldCell c61 = (worldCell) withId(xDimCellspace / 2 - 1, xDimCellspace / 2 + 2);
-                c61.grass = true;
-                worldCell c62 = (worldCell) withId(xDimCellspace / 2, xDimCellspace / 2 + 2);
-                c62.sheep = true;
-                worldCell c63 = (worldCell) withId(xDimCellspace / 2 + 1, xDimCellspace / 2 + 2);
-                c63.grass = true;
-                worldCell c64 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3);
-                c64.grass = true;
-                worldCell c65 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3 + 1);
-                c65.sheep = true;
-                worldCell c66 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3 - 1);
-                c66.grass = true;
-                worldCell c67 = (worldCell) withId(2 * xDimCellspace / 3, 2 * xDimCellspace / 3);
-                c67.grass = true;
-            case 7:
-                // CASE 7
-                worldCell c71 = (worldCell) withId(xDimCellspace / 2 - 1, xDimCellspace / 2 + 2);
-                c71.grass = true;
-                worldCell c72 = (worldCell) withId(xDimCellspace / 2, xDimCellspace / 2 + 2);
-                c72.snake = true;
-                worldCell c73 = (worldCell) withId(xDimCellspace / 2 + 1, xDimCellspace / 2 + 2);
-                c73.grass = true;
-                worldCell c74 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3);
-                c74.grass = true;
-                worldCell c75 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3 + 1);
-                c75.snake = true;
-                worldCell c76 = (worldCell) withId(xDimCellspace / 3, xDimCellspace / 3 - 1);
-                c76.grass = true;
-                worldCell c77 = (worldCell) withId(2 * xDimCellspace / 3, 2 * xDimCellspace / 3);
-                c77.grass = true;
         }
 
         hideAll(); // hides only components so far
@@ -331,6 +283,14 @@ public class SheepGrassCellSpace extends TwoDimCellSpace {
         // else throw new IllegalArgumentException("Coordinates are not neighbors");
 
         // return dir;
+    }
+    /**
+     * Automatically generated by the SimView program.
+     * Do not edit this manually, as such changes will get overwritten.
+     */
+    public void layoutForSimView()
+    {
+        preferredSize = new Dimension(900, 1295);
     }
 }
 // End SheepGrassCellSpace

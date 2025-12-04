@@ -72,6 +72,12 @@ public class GlobalRef {
   public double snakeLifeT = 3.0; // change to the appropriate value for your model
   public double snakeRepChance = 0.1; // change to the appropriate value for your model
   public double snakeGrassChance = 0.1; // change to the appropriate value for your model
+  public double snakeSlowFactor = 0.05; // change to the appropriate value for your model
+
+  public double variable_snake_speed(int lives) {
+    double speed = snakeMoveT + snakeMoveT * (lives) * snakeSlowFactor;
+    return speed;
+  }
 
   private GlobalRef() {
   } // construction function
