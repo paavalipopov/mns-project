@@ -74,6 +74,8 @@ public class GlobalRef {
   public double snakeGrassChance = 0.1; // change to the appropriate value for your model
   public double snakeSlowFactor = 0.05; // change to the appropriate value for your model
 
+  public double waitTime = 0.01; // change to the appropriate value for your model
+
   public double variable_snake_speed(int lives) {
     double speed = snakeMoveT + snakeMoveT * (lives) * snakeSlowFactor;
     return speed;

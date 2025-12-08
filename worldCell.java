@@ -30,7 +30,6 @@ public class worldCell extends TwoDimCell {
 	protected double toDieTime = globalRef.sheepLifeT;
 	protected double toReproduceTime = globalRef.sheepReproduceT;
 
-
 	// snake sheep tail coordinates
 	public int[] tail_coords;
 	// snake sheep lives
@@ -144,10 +143,12 @@ public class worldCell extends TwoDimCell {
 						globalRef.incoming_accept[sm.origin[0]][sm.origin[1]] = true; // add a reference to globalRef
 																						// incoming_ref
 						// System.out.println("Sheep accepted at cell (" + xcoord + ", " + ycoord + ") from ("
-						// 		+ sm.origin[0] + ", " + sm.origin[1] + ")");
+						// + sm.origin[0] + ", " + sm.origin[1] + ")");
 					} else {
 						// busy cell, reject sheep by doing nothing
 						globalRef.incoming_accept[sm.origin[0]][sm.origin[1]] = false;
+						// System.out.println("Sheep rejected at cell (" + xcoord + ", " + ycoord + ") from (" 
+						// + sm.origin[0] + ", " + sm.origin[1] + ")");
 					}
 				}
 
@@ -182,11 +183,13 @@ public class worldCell extends TwoDimCell {
 						cellGridView.drawCellToScale(x_pos, y_pos, Color.black);
 						// mark in the registry that this cell has accepted a snake
 						if (sm.origin != null) {
-							globalRef.incoming_accept[sm.origin[0]][sm.origin[1]] = true; // add a reference to globalRef
+							globalRef.incoming_accept[sm.origin[0]][sm.origin[1]] = true; // add a reference to
+																							// globalRef
 																							// incoming_ref
 						}
-						// System.out.println("Snake accepted at cell (" + xcoord + ", " + ycoord + ") from ("
-						// 		+ sm.origin[0] + ", " + sm.origin[1] + ")");
+						// System.out.println("Snake accepted at cell (" + xcoord + ", " + ycoord + ")
+						// from ("
+						// + sm.origin[0] + ", " + sm.origin[1] + ")");
 					} else {
 						// busy cell, reject snake by doing nothing
 						if (sm.origin != null) {
@@ -196,13 +199,14 @@ public class worldCell extends TwoDimCell {
 				}
 				if ("die".equals(tag)) {
 					if (!phaseIs("snake_tail")) {
-						// System.out.println("Received die message in non-tail phase at cell (" + xcoord + ", " + ycoord + ")");
+						// System.out.println("Received die message in non-tail phase at cell (" +
+						// xcoord + ", " + ycoord + ")");
 					}
 					// check if this cell is the end of the snake
 					if (lives == 0) {
 						// if no tail, just clear this cell
 						// TODO: add a chance of grass spawning using GlobalRef.snakeGrassChance
-						
+
 						cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
 						globalRef.state[xcoord][ycoord] = "blank";
 						passivateIn("blank");
@@ -213,14 +217,16 @@ public class worldCell extends TwoDimCell {
 
 				if ("move_tail".equals(tag)) {
 					if (!phaseIs("snake_wait")) {
-						// System.out.println("Received move_tail message in non-wait phase at cell (" + xcoord + ", " + ycoord + ")");
+						// System.out.println("Received move_tail message in non-wait phase at cell (" +
+						// xcoord + ", " + ycoord + ")");
 					} else {
 						if (reproduced) {
 							// if reproduced, just reset to think without clearing this cell
 							reproduced = false;
 							toMoveTime = globalRef.snakeMoveT;
 							holdIn("snake_think", 0);
-							// System.out.println("Snake reproduced at cell (" + xcoord + ", " + ycoord + ")");
+							// System.out.println("Snake reproduced at cell (" + xcoord + ", " + ycoord +
+							// ")");
 						} else {
 							cellGridView.drawCellToScale(x_pos, y_pos, Color.lightGray);
 							globalRef.state[xcoord][ycoord] = "snake";
@@ -272,8 +278,19 @@ public class worldCell extends TwoDimCell {
 				passivateIn("blank");
 				// System.out.println("Sheep moved from cell (" + xcoord + ", " + ycoord + ")");
 			} else {
+				holdIn("sheep_wait", globalRef.waitTime);
+			}
+		} else if (phaseIs("sheep_wait")) {
+			boolean accepted = globalRef.incoming_accept[xcoord][ycoord];
+			if (accepted) {
+				cellGridView.drawCellToScale(x_pos, y_pos, Color.white);
+				globalRef.state[xcoord][ycoord] = "blank";
+				passivateIn("blank");
+				// System.out.println("Sheep moved from cell (" + xcoord + ", " + ycoord + ")");
+			} else {
 				toMoveTime = globalRef.sheepMoveT;
 				holdIn("sheep_think", 0);
+				globalRef.state[xcoord][ycoord] = "sheep";
 				// System.out.println("Sheep stay at cell (" + xcoord + ", " + ycoord + ")");
 			}
 		}
@@ -332,7 +349,8 @@ public class worldCell extends TwoDimCell {
 					reproduced = false;
 					toMoveTime = globalRef.snakeMoveT;
 					holdIn("snake_think", 0);
-					// System.out.println("Snake reproduced at cell (" + xcoord + ", " + ycoord + ")");
+					// System.out.println("Snake reproduced at cell (" + xcoord + ", " + ycoord +
+					// ")");
 				} else {
 					cellGridView.drawCellToScale(x_pos, y_pos, Color.lightGray);
 					globalRef.state[xcoord][ycoord] = "snake";
@@ -340,7 +358,7 @@ public class worldCell extends TwoDimCell {
 					// System.out.println("Snake moved from cell (" + xcoord + ", " + ycoord + ")");
 				}
 			} else {
-				holdIn("snake_wait", 0.1);
+				holdIn("snake_wait", globalRef.waitTime);
 			}
 		} else if (phaseIs("snake_wait")) {
 			toMoveTime = globalRef.snakeMoveT;
@@ -459,8 +477,9 @@ public class worldCell extends TwoDimCell {
 			if (lives == 0) {
 				if (tail_coords == null) {
 					// System.out.println(
-					// 		"Error: tail_coords is null at snake_die/snake_tail_die with lives == 0 at cell (" + xcoord
-					// 				+ ", " + ycoord + ")");
+					// "Error: tail_coords is null at snake_die/snake_tail_die with lives == 0 at
+					// cell (" + xcoord
+					// + ", " + ycoord + ")");
 				}
 				return m; // no output if last
 			} else if (tail_coords != null) {
@@ -487,7 +506,8 @@ public class worldCell extends TwoDimCell {
 						space.directionFromCellToCoords(this, tail_coords[0], tail_coords[1]));
 				m.add(makeContent(port_name, new entity("move_tail")));
 			} else {
-				// System.out.println("Error: tail_coords is null in snake_call_tail at cell (" + xcoord + ", " + ycoord + ")");
+				// System.out.println("Error: tail_coords is null in snake_call_tail at cell ("
+				// + xcoord + ", " + ycoord + ")");
 			}
 		}
 
