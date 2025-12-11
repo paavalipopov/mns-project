@@ -20,6 +20,7 @@ public class SheepGrassCellSpace extends TwoDimCellSpace {
     GlobalRef globalRef = GlobalRef.getInstance();
     newCellGridPlot plot;
     public boolean grassEverywhere;
+    public PopulationTransducer transducer;
 
     public SheepGrassCellSpace() {
         //
@@ -70,8 +71,10 @@ public class SheepGrassCellSpace extends TwoDimCellSpace {
                 break;
         }
 
+        transducer = new PopulationTransducer(1.0);
+        add(transducer);
+        
         hideAll(); // hides only components so far
-
         // Do the couplings
         doNeighborToNeighborCoupling();
         doBoundaryToBoundaryCoupling();
